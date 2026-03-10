@@ -116,11 +116,14 @@ Open index.html in your browser or serve via Live Server.
  Screenshots
 
 Home Page
+
 <img width="1352" height="690" alt="image" src="https://github.com/user-attachments/assets/6d089990-22ae-49ce-a65f-3bf6cc556dc7" />
 
 
 Product Detail
+
 <img width="1352" height="690" alt="image" src="https://github.com/user-attachments/assets/8a1c63fa-4ba3-42d0-8a55-82446b66ad88" />
+
 ![WhatsApp Image 2026-03-10 at 8 40 21 PM](https://github.com/user-attachments/assets/850b7e42-2f12-4d64-a09f-5ccbde0bc427)
 
 
@@ -131,16 +134,25 @@ Product Detail
 
 
  Checkout
+ 
 <img width="1352" height="690" alt="image" src="https://github.com/user-attachments/assets/9c5a51f6-c0ea-4cf4-b631-46a3e3af0402" />
 
 
  Sign In (OTP)
+ 
 <img width="1352" height="690" alt="image" src="https://github.com/user-attachments/assets/5283a534-f02e-4d03-b702-6366bcb6426d" />
 
 
  Admin Dashboard
+ 
 <img width="1352" height="690" alt="image" src="https://github.com/user-attachments/assets/a33d1f3f-9cff-4511-bf8c-b9edf743dcb8" />
 
 
-### Admin Products
+ Admin Products
+ 
 <img width="1352" height="690" alt="image" src="https://github.com/user-attachments/assets/383522b7-7018-461d-9a95-ac2e06b656ec" />
+----------------------------------------------------------------------------------------------------------------------------
+Developer
+Mounika Pathivada
+Full Stack Developer
+GitHub: @PathivadaMounika
