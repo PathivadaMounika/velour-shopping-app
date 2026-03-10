@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>VELOUR — Checkout</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --cream: #faf8f5;
+            --warm-white: #fffefb;
+            --charcoal: #1a1a1a;
+            --mid: #5a5a5a;
+            --light: #9a9a9a;
+            --border: #e8e2d9;
+            --gold: #c9a96e;
+            --gold-light: #e8d5b0;
+            --gold-dark: #a8854a;
+            --success: #4a7c59;
+            --error: #c0392b;
+        }
+
+        body {
+            font-family: 'Jost', sans-serif;
+            background: var(--cream);
+            color: var(--charcoal);
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        /* ── Announcement Bar ── */
+        .announcement-bar {
+            background: var(--charcoal);
+            color: #e8d5b0;
+            font-family: 'Jost', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            text-align: center;
+            padding: 9px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+        .announcement-bar .sep { color: var(--gold); font-size: 7px; }
+
+        /* ── Navbar ── */
+        .site-navbar {
+            background: var(--warm-white);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .site-navbar .container { padding-top: 14px; padding-bottom: 14px; }
+        .navbar-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            color: var(--charcoal);
+            text-decoration: none;
+            text-transform: uppercase;
+        }
+        .brand-v { color: var(--gold); }
+        .btn-nav {
+            font-family: 'Jost', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--mid);
+            text-decoration: none;
+            padding: 7px 16px;
+            border: 1px solid var(--border);
+            background: transparent;
+            transition: all 0.22s;
+        }
+        .btn-nav:hover { color: var(--charcoal); border-color: var(--charcoal); }
+
+        /* ── Breadcrumb ── */
+        .breadcrumb-bar {
+            background: var(--warm-white);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 0;
+        }
+        .bc {
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .bc a { color: var(--light); text-decoration: none; transition: color 0.2s; }
+        .bc a:hover { color: var(--charcoal); }
+        .bc .sep { font-size: 6px; color: var(--gold); }
+        .bc .current { color: var(--charcoal); }
+
+        /* ── Progress Steps ── */
+        .checkout-steps {
+            background: var(--warm-white);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 0;
+        }
+        .steps-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--light);
+        }
+        .step.active { color: var(--charcoal); }
+        .step.done   { color: var(--gold); }
+        .step-num {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 600;
+            background: transparent; color: var(--light);
+            flex-shrink: 0;
+        }
+        .step.active .step-num { border-color: var(--charcoal); background: var(--charcoal); color: #fff; }
+        .step.done   .step-num { border-color: var(--gold);     background: var(--gold);     color: #fff; }
+        .step-line { width: 60px; height: 1px; background: var(--border); margin: 0 8px; }
+
+        /* ── Page Header ── */
+        .page-header { padding: 48px 0 36px; text-align: center; }
+        .page-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 38px; font-weight: 600;
+            letter-spacing: 0.08em; color: var(--charcoal); line-height: 1;
+        }
+        .page-subtitle {
+            font-size: 12px; font-weight: 400;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            color: var(--light); margin-top: 10px;
+        }
+
+        /* ── Section Labels ── */
+        .section-label {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 18px; font-weight: 600;
+            letter-spacing: 0.06em; color: var(--charcoal);
+            margin-bottom: 22px; padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .section-label span {
+            display: inline-block;
+            background: var(--charcoal); color: #fff;
+            font-family: 'Jost', sans-serif;
+            font-size: 10px; font-weight: 600;
+            letter-spacing: 0.1em; padding: 3px 8px;
+            margin-right: 10px; vertical-align: middle;
+            position: relative; top: -2px;
+        }
+
+        /* ── Form Panel ── */
+        .form-panel {
+            background: var(--warm-white);
+            border: 1px solid var(--border);
+            padding: 32px 36px;
+            margin-bottom: 24px;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-label {
+            display: block;
+            font-size: 10px; font-weight: 600;
+            letter-spacing: 0.14em; text-transform: uppercase;
+            color: var(--mid); margin-bottom: 8px;
+        }
+        .form-label .req { color: var(--gold); margin-left: 2px; }
+        .form-control {
+            width: 100%; padding: 12px 14px;
+            border: 1px solid var(--border);
+            background: var(--cream);
+            font-family: 'Jost', sans-serif;
+            font-size: 14px; font-weight: 400; color: var(--charcoal);
+            outline: none; border-radius: 0;
+            transition: border-color 0.2s, background 0.2s;
+            -webkit-appearance: none;
+        }
+        .form-control:focus { border-color: var(--charcoal); background: #fff; }
+        .form-control::placeholder { color: #c0bab2; }
+        .form-control.error { border-color: var(--error); }
+        .field-error { font-size: 11px; color: var(--error); margin-top: 5px; display: none; }
+        .field-error.show { display: block; }
+        select.form-control {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a5a5a' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 14px center;
+            padding-right: 36px;
+        }
+
+        /* ── Payment Options ── */
+        .payment-options { display: flex; flex-direction: column; gap: 12px; }
+        .payment-option {
+            display: flex; align-items: center; gap: 14px;
+            padding: 16px 18px; border: 1.5px solid var(--border);
+            cursor: pointer; transition: border-color 0.2s, background 0.2s;
+            background: var(--cream);
+        }
+        .payment-option:hover { border-color: var(--charcoal); }
+        .payment-option.selected { border-color: var(--charcoal); background: #fff; }
+        .payment-option input[type="radio"] { display: none; }
+        .radio-dot {
+            width: 18px; height: 18px; border-radius: 50%;
+            border: 1.5px solid var(--border); flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            transition: border-color 0.2s;
+        }
+        .payment-option.selected .radio-dot { border-color: var(--charcoal); }
+        .radio-dot::after {
+            content: ''; width: 8px; height: 8px;
+            border-radius: 50%; background: var(--charcoal); display: none;
+        }
+        .payment-option.selected .radio-dot::after { display: block; }
+        .payment-label { font-size: 13px; font-weight: 500; color: var(--charcoal); flex: 1; }
+        .payment-sub { font-size: 11px; color: var(--light); margin-top: 2px; }
+        .payment-icon { font-size: 20px; color: var(--mid); display: flex; align-items: center; }
+
+        .card-fields {
+            display: none; margin-top: 18px;
+            padding-top: 18px; border-top: 1px solid var(--border);
+        }
+        .card-fields.show { display: block; }
+
+        /* ── Summary Panel ── */
+        .summary-panel {
+            background: var(--warm-white); border: 1px solid var(--border);
+            padding: 28px; position: sticky; top: 80px;
+        }
+        .summary-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px; font-weight: 600;
+            letter-spacing: 0.06em; color: var(--charcoal);
+            margin-bottom: 22px; padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        .order-items { margin-bottom: 20px; }
+        .order-item {
+            display: flex; gap: 12px;
+            padding: 12px 0; border-bottom: 1px solid var(--border);
+        }
+        .order-item:last-child { border-bottom: none; }
+        .item-img {
+            width: 56px; height: 68px; object-fit: cover;
+            flex-shrink: 0; background: var(--cream);
+        }
+        .item-details { flex: 1; }
+        .item-name { font-size: 13px; font-weight: 500; color: var(--charcoal); line-height: 1.4; margin-bottom: 4px; }
+        .item-meta { font-size: 11px; color: var(--light); margin-bottom: 4px; }
+        .item-qty-badge {
+            display: inline-block; background: var(--charcoal); color: #fff;
+            font-size: 10px; font-weight: 600; padding: 2px 7px; letter-spacing: 0.06em;
+        }
+        .item-price { font-size: 13px; font-weight: 500; color: var(--charcoal); text-align: right; white-space: nowrap; }
+
+        .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 13px; }
+        .summary-row .label { color: var(--mid); }
+        .summary-row .val { color: var(--charcoal); font-weight: 500; }
+        .summary-row.free .val { color: var(--success); font-weight: 600; font-size: 12px; letter-spacing: 0.06em; }
+        .summary-divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+        .grand-total-row {
+            display: flex; justify-content: space-between; align-items: baseline;
+            padding: 4px 0 20px;
+        }
+        .grand-total-row .label {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 17px; font-weight: 600; letter-spacing: 0.06em; color: var(--charcoal);
+        }
+        .grand-total-row .amount {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px; font-weight: 700; color: var(--charcoal);
+        }
+
+        /* ── CTA ── */
+        .btn-place-order {
+            width: 100%; padding: 16px 24px;
+            background: var(--charcoal); color: #fff;
+            font-family: 'Jost', sans-serif;
+            font-size: 11px; font-weight: 600;
+            letter-spacing: 0.2em; text-transform: uppercase;
+            border: none; cursor: pointer;
+            transition: background 0.22s, transform 0.15s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-place-order:hover:not(:disabled) { background: #2d2d2d; }
+        .btn-place-order:active:not(:disabled) { transform: scale(0.99); }
+        .btn-place-order:disabled { background: #aaa; cursor: not-allowed; }
+        .secure-note {
+            text-align: center; font-size: 10px;
+            letter-spacing: 0.1em; color: var(--light);
+            margin-top: 14px; text-transform: uppercase;
+        }
+
+        /* ── Promo ── */
+        .promo-wrap { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+        .promo-label { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); margin-bottom: 10px; }
+        .promo-row { display: flex; gap: 8px; }
+        .promo-input {
+            flex: 1; padding: 10px 12px; border: 1px solid var(--border);
+            background: var(--cream); font-family: 'Jost', sans-serif;
+            font-size: 13px; color: var(--charcoal);
+            outline: none; border-radius: 0; transition: border-color 0.2s;
+        }
+        .promo-input:focus { border-color: var(--charcoal); }
+        .promo-btn {
+            padding: 10px 18px; background: transparent;
+            border: 1px solid var(--charcoal);
+            font-family: 'Jost', sans-serif;
+            font-size: 10px; font-weight: 600;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            color: var(--charcoal); cursor: pointer; transition: all 0.2s;
+        }
+        .promo-btn:hover { background: var(--charcoal); color: #fff; }
+
+        /* ── Success Overlay ── */
+        .success-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(26,26,26,0.75); z-index: 9999;
+            align-items: center; justify-content: center;
+        }
+        .success-overlay.show { display: flex; }
+        .success-modal {
+            background: var(--warm-white); padding: 60px 52px;
+            max-width: 460px; width: 90%; text-align: center;
+            animation: modalIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        @keyframes modalIn {
+            from { opacity:0; transform:scale(0.88) translateY(20px); }
+            to   { opacity:1; transform:scale(1)    translateY(0);    }
+        }
+        .success-icon {
+            width: 72px; height: 72px; border: 2px solid var(--gold);
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-size: 30px;
+            margin: 0 auto 24px; color: var(--gold);
+        }
+        .success-title { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 600; color: var(--charcoal); margin-bottom: 10px; }
+        .success-sub { font-size: 13px; color: var(--mid); line-height: 1.7; margin-bottom: 28px; }
+        .success-order-id {
+            display: inline-block; background: var(--cream);
+            border: 1px solid var(--border); padding: 10px 24px;
+            font-size: 12px; font-weight: 600; letter-spacing: 0.16em;
+            text-transform: uppercase; color: var(--charcoal); margin-bottom: 30px;
+        }
+        .btn-success-cta {
+            display: inline-block; padding: 14px 36px;
+            background: var(--charcoal); color: #fff;
+            font-family: 'Jost', sans-serif; font-size: 11px; font-weight: 600;
+            letter-spacing: 0.18em; text-transform: uppercase;
+            text-decoration: none; transition: background 0.2s;
+        }
+        .btn-success-cta:hover { background: #333; color: #fff; }
+
+        /* ── Toast ── */
+        #toast-container {
+            position: fixed; bottom: 28px; right: 28px;
+            z-index: 10000; display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast-msg {
+            background: var(--charcoal); color: #fff;
+            padding: 13px 20px; font-size: 13px;
+            font-family: 'Jost', sans-serif;
+            display: flex; align-items: center; gap: 10px;
+            animation: toastIn 0.3s ease; min-width: 240px;
+        }
+        .toast-msg.out { animation: toastOut 0.32s ease forwards; }
+        @keyframes toastIn  { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes toastOut { to   { opacity:0; transform:translateY(12px); } }
+
+        /* Spinner */
+        .spinner {
+            width: 16px; height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff; border-radius: 50%;
+            animation: spin 0.7s linear infinite; display: none;
+        }
+        .spinner.show { display: inline-block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Footer ── */
+        .footer-trust { background: var(--warm-white); border-top: 1px solid var(--border); padding: 32px 0; margin-top: 80px; }
+        .trust-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; }
+        .trust-item { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 500; letter-spacing: 0.06em; color: var(--charcoal); }
+        .trust-item .ti { font-size: 22px; }
+        .trust-item span { display: flex; flex-direction: column; }
+        .trust-item small { font-size: 10px; color: var(--light); font-weight: 400; margin-top: 2px; letter-spacing: 0.04em; }
+        .footer-bottom-bar { background: var(--charcoal); color: #9a9a9a; font-size: 11px; letter-spacing: 0.06em; padding: 16px 0; }
+        .footer-legal { display: flex; gap: 20px; }
+        .footer-legal a { color: #9a9a9a; text-decoration: none; transition: color 0.2s; }
+        .footer-legal a:hover { color: var(--gold-light); }
+
+        @media (max-width: 768px) {
+            .form-panel { padding: 22px 18px; }
+            .summary-panel { padding: 20px 18px; }
+            .page-title { font-size: 28px; }
+            .step-line { width: 30px; }
+            .success-modal { padding: 40px 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- Success Overlay -->
+<div class="success-overlay" id="success-overlay">
+    <div class="success-modal">
+        <div class="success-icon">✓</div>
+        <div class="success-title">Order Confirmed</div>
+        <p class="success-sub">Thank you for shopping with VELOUR. Your order has been placed and will be dispatched within 24 hours.</p>
+        <div class="success-order-id" id="success-order-id">Order #VL-000000</div><br><br>
+        <a href="orders.html" class="btn-success-cta">View My Orders</a>
+    </div>
+</div>
+
+<!-- Announcement Bar -->
+<div class="announcement-bar">
+    <span>&#128666; Complimentary shipping on orders above &#8377;1499</span>
+    <span class="sep">&#9670;</span>
+    <span>&#10024; Spring Luxe Collection &#8212; Now Live</span>
+    <span class="sep">&#9670;</span>
+    <span>Code <strong>VELOUR10</strong> &#8212; 10% off your first order</span>
+</div>
+
+<!-- Navbar -->
+<nav class="site-navbar">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+        <a class="navbar-brand" href="index.html"><span class="brand-v">V</span>ELOUR</a>
+        <div class="d-flex align-items-center gap-2">
+            <a href="cart.html" class="btn-nav">&#128717; Your Bag</a>
+            <a href="index.html" class="btn-nav">&#127968; Continue Shopping</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar">
+    <div class="container">
+        <div class="bc">
+            <a href="index.html">Home</a>
+            <span class="sep">&#9670;</span>
+            <a href="cart.html">Shopping Bag</a>
+            <span class="sep">&#9670;</span>
+            <span class="current">Checkout</span>
+        </div>
+    </div>
+</div>
+
+<!-- Steps -->
+<div class="checkout-steps">
+    <div class="container">
+        <div class="steps-row">
+            <div class="step done">
+                <div class="step-num">✓</div>
+                <span>Your Bag</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step active">
+                <div class="step-num">2</div>
+                <span>Checkout</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <span>Confirmation</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main>
+    <div class="container">
+        <div class="page-header">
+            <div class="page-title">Checkout</div>
+            <div class="page-subtitle">Secure &amp; Encrypted</div>
+        </div>
+
+        <div class="row g-5">
+
+            <!-- Left: Forms -->
+            <div class="col-lg-8">
+
+                <!-- Delivery Address -->
+                <div class="form-panel">
+                    <div class="section-label"><span>01</span> Delivery Address</div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">First Name <span class="req">*</span></label>
+                                <input type="text" class="form-control" id="firstName" placeholder="Aryan">
+                                <div class="field-error" id="err-firstName">Please enter your first name.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Last Name <span class="req">*</span></label>
+                                <input type="text" class="form-control" id="lastName" placeholder="Sharma">
+                                <div class="field-error" id="err-lastName">Please enter your last name.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Email Address <span class="req">*</span></label>
+                                <input type="email" class="form-control" id="email" placeholder="aryan@example.com">
+                                <div class="field-error" id="err-email">Please enter a valid email.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Phone Number <span class="req">*</span></label>
+                                <input type="tel" class="form-control" id="phone" placeholder="+91 98765 43210">
+                                <div class="field-error" id="err-phone">Please enter a valid phone number.</div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label class="form-label">Address Line 1 <span class="req">*</span></label>
+                                <input type="text" class="form-control" id="address1" placeholder="House / Flat No., Building Name">
+                                <div class="field-error" id="err-address1">Please enter your address.</div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label class="form-label">Address Line 2</label>
+                                <input type="text" class="form-control" id="address2" placeholder="Street, Area, Landmark (optional)">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label">City <span class="req">*</span></label>
+                                <input type="text" class="form-control" id="city" placeholder="Mumbai">
+                                <div class="field-error" id="err-city">Please enter your city.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label">State <span class="req">*</span></label>
+                                <select class="form-control" id="state">
+                                    <option value="">Select State</option>
+                                    <option>Andhra Pradesh</option><option>Arunachal Pradesh</option>
+                                    <option>Assam</option><option>Bihar</option><option>Chhattisgarh</option>
+                                    <option>Goa</option><option>Gujarat</option><option>Haryana</option>
+                                    <option>Himachal Pradesh</option><option>Jharkhand</option>
+                                    <option>Karnataka</option><option>Kerala</option>
+                                    <option>Madhya Pradesh</option><option>Maharashtra</option>
+                                    <option>Manipur</option><option>Meghalaya</option><option>Mizoram</option>
+                                    <option>Nagaland</option><option>Odisha</option><option>Punjab</option>
+                                    <option>Rajasthan</option><option>Sikkim</option>
+                                    <option>Tamil Nadu</option><option>Telangana</option>
+                                    <option>Tripura</option><option>Uttar Pradesh</option>
+                                    <option>Uttarakhand</option><option>West Bengal</option>
+                                    <option>Delhi</option><option>Jammu &amp; Kashmir</option>
+                                </select>
+                                <div class="field-error" id="err-state">Please select your state.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label">PIN Code <span class="req">*</span></label>
+                                <input type="text" class="form-control" id="pincode" placeholder="400001" maxlength="6">
+                                <div class="field-error" id="err-pincode">Please enter a valid 6-digit PIN.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment -->
+                <div class="form-panel">
+                    <div class="section-label"><span>02</span> Payment Method</div>
+                    <div class="payment-options">
+
+                        <div class="payment-option selected" data-method="upi" onclick="selectPayment(this)">
+                            <input type="radio" name="payment" checked>
+                            <div class="radio-dot"></div>
+                            <div class="payment-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                            </div>
+                            <div>
+                                <div class="payment-label">UPI</div>
+                                <div class="payment-sub">Google Pay, PhonePe, Paytm, BHIM</div>
+                            </div>
+                        </div>
+
+                        <div class="payment-option" data-method="card" onclick="selectPayment(this)">
+                            <input type="radio" name="payment">
+                            <div class="radio-dot"></div>
+                            <div class="payment-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                            </div>
+                            <div>
+                                <div class="payment-label">Credit / Debit Card</div>
+                                <div class="payment-sub">Visa, Mastercard, RuPay, Amex</div>
+                            </div>
+                        </div>
+                        <div class="card-fields" id="card-fields">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label">Card Number</label>
+                                    <input type="text" class="form-control" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Expiry Date</label>
+                                    <input type="text" class="form-control" id="cardExpiry" placeholder="MM / YY" maxlength="7" oninput="formatExpiry(this)">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">CVV</label>
+                                    <input type="password" class="form-control" id="cardCvv" placeholder="•••" maxlength="4">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Name on Card</label>
+                                    <input type="text" class="form-control" id="cardName" placeholder="ARYAN SHARMA">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="payment-option" data-method="netbanking" onclick="selectPayment(this)">
+                            <input type="radio" name="payment">
+                            <div class="radio-dot"></div>
+                            <div class="payment-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
+                            </div>
+                            <div>
+                                <div class="payment-label">Net Banking</div>
+                                <div class="payment-sub">All major Indian banks supported</div>
+                            </div>
+                        </div>
+
+                        <div class="payment-option" data-method="cod" onclick="selectPayment(this)">
+                            <input type="radio" name="payment">
+                            <div class="radio-dot"></div>
+                            <div class="payment-icon">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+                            </div>
+                            <div>
+                                <div class="payment-label">Cash on Delivery</div>
+                                <div class="payment-sub">Pay when your order arrives</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right: Summary -->
+            <div class="col-lg-4">
+                <div class="summary-panel">
+                    <div class="summary-title">Order Summary</div>
+
+                    <div class="order-items" id="order-items">
+                        <div style="text-align:center;padding:20px 0;color:var(--light);font-size:12px;letter-spacing:0.06em;">Loading items…</div>
+                    </div>
+
+                    <div class="summary-row">
+                        <span class="label">Subtotal</span>
+                        <span class="val" id="subtotal-val">&#8377;0</span>
+                    </div>
+                    <div class="summary-row free">
+                        <span class="label">Shipping</span>
+                        <span class="val" id="shipping-val">Calculating…</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="label">Tax (GST 5%)</span>
+                        <span class="val" id="tax-val">&#8377;0</span>
+                    </div>
+
+                    <div class="summary-divider"></div>
+
+                    <div class="grand-total-row">
+                        <span class="label">Grand Total</span>
+                        <span class="amount" id="grand-total">&#8377;0</span>
+                    </div>
+
+                    <button class="btn-place-order" id="place-order-btn" onclick="placeOrder()">
+                        <span class="spinner" id="btn-spinner"></span>
+                        <span id="btn-text">Place Order</span>
+                    </button>
+
+                    <div class="secure-note">&#128274; 256-bit SSL Secure Checkout</div>
+
+                    <div class="promo-wrap">
+                        <div class="promo-label">Promo / Gift Code</div>
+                        <div class="promo-row">
+                            <input type="text" class="promo-input" id="promo-code" placeholder="Enter code (e.g. VELOUR10)">
+                            <button class="promo-btn" onclick="applyPromo()">Apply</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<!-- Trust Bar -->
+<div class="footer-trust">
+    <div class="container">
+        <div class="trust-row">
+            <div class="trust-item"><span class="ti">&#128666;</span><span>Complimentary Shipping<small>On orders &#8377;1499+</small></span></div>
+            <div class="trust-item"><span class="ti">&#128260;</span><span>Easy Returns<small>30-day hassle-free policy</small></span></div>
+            <div class="trust-item"><span class="ti">&#128274;</span><span>Secure Checkout<small>256-bit SSL encryption</small></span></div>
+            <div class="trust-item"><span class="ti">&#127873;</span><span>Luxury Packaging<small>Complimentary gift wrap</small></span></div>
+        </div>
+    </div>
+</div>
+<div class="footer-bottom-bar">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>&#169; 2025 VELOUR Fashion Pvt. Ltd. All rights reserved.</span>
+        <div class="footer-legal">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Use</a>
+            <a href="#">Cookie Preferences</a>
+        </div>
+    </div>
+</div>
+
+<script src="js/checkout.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>VELOUR — Sign In</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --cream: #faf8f5;
+            --warm-white: #fffefb;
+            --charcoal: #1a1a1a;
+            --mid: #5a5a5a;
+            --light: #9a9a9a;
+            --border: #e8e2d9;
+            --gold: #c9a96e;
+            --gold-dim: #a8854a;
+            --error: #c0392b;
+            --success: #4a7c59;
+        }
+
+        body {
+            font-family: 'Jost', sans-serif;
+            background: var(--cream);
+            color: var(--charcoal);
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        /* ── Left Panel ── */
+        .left-panel {
+            background: var(--charcoal);
+            position: relative; overflow: hidden;
+            display: flex; flex-direction: column;
+            justify-content: space-between;
+            padding: 48px; min-height: 100vh;
+        }
+        .left-panel::before {
+            content: ''; position: absolute; inset: 0;
+            background:
+                linear-gradient(135deg, rgba(201,169,110,0.08) 0%, transparent 60%),
+                linear-gradient(225deg, rgba(201,169,110,0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .left-panel::after {
+            content: ''; position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 40px 40px; pointer-events: none;
+        }
+        .left-brand { position: relative; z-index: 1; }
+        .left-brand .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px; font-weight: 700; letter-spacing: 0.26em;
+            color: #fff; text-decoration: none; text-transform: uppercase;
+            display: block; margin-bottom: 8px;
+        }
+        .left-brand .logo span { color: var(--gold); }
+        .left-brand .tagline {
+            font-size: 11px; letter-spacing: 0.14em;
+            text-transform: uppercase; color: rgba(255,255,255,0.35);
+        }
+        .left-center { position: relative; z-index: 1; }
+        .left-quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 38px; font-weight: 400; font-style: italic;
+            color: #fff; line-height: 1.3; margin-bottom: 20px; opacity: 0.9;
+        }
+        .left-quote em { color: var(--gold); font-style: normal; }
+        .left-desc {
+            font-size: 13px; color: rgba(255,255,255,0.45);
+            line-height: 1.8; letter-spacing: 0.04em; max-width: 320px;
+        }
+        .left-perks { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; }
+        .perk {
+            display: flex; align-items: center; gap: 14px;
+            font-size: 12px; color: rgba(255,255,255,0.5); letter-spacing: 0.06em;
+        }
+        .perk-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+
+        /* ── Right Panel ── */
+        .right-panel {
+            display: flex; align-items: center; justify-content: center;
+            padding: 48px 32px; background: var(--warm-white); min-height: 100vh;
+        }
+        .signin-box { width: 100%; max-width: 400px; animation: fadeUp 0.5s ease both; }
+        @keyframes fadeUp {
+            from { opacity:0; transform:translateY(16px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+        .signin-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px; font-weight: 600; letter-spacing: 0.04em;
+            color: var(--charcoal); margin-bottom: 6px;
+        }
+        .signin-sub { font-size: 12px; color: var(--light); letter-spacing: 0.08em; margin-bottom: 36px; }
+
+        /* ── Steps ── */
+        .step { display: none; }
+        .step.active { display: block; }
+
+        /* ── Form ── */
+        .form-group { margin-bottom: 20px; }
+        .form-label {
+            display: block; font-size: 10px; font-weight: 600;
+            letter-spacing: 0.14em; text-transform: uppercase;
+            color: var(--mid); margin-bottom: 8px;
+        }
+        .form-control {
+            width: 100%; padding: 12px 14px;
+            border: 1px solid var(--border); background: var(--cream);
+            font-family: 'Jost', sans-serif; font-size: 14px; color: var(--charcoal);
+            outline: none; border-radius: 0; transition: border-color 0.2s, background 0.2s;
+        }
+        .form-control:focus { border-color: var(--charcoal); background: #fff; }
+        .form-control::placeholder { color: #c0bab2; }
+        .form-control.error { border-color: var(--error); }
+        .field-error { font-size: 11px; color: var(--error); margin-top: 5px; display: none; }
+        .field-error.show { display: block; }
+
+        /* ── OTP Inputs ── */
+        .otp-wrap { display: flex; gap: 10px; margin-bottom: 8px; }
+        .otp-input {
+            flex: 1; height: 54px; text-align: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 24px; font-weight: 600;
+            border: 1px solid var(--border); background: var(--cream);
+            color: var(--charcoal); outline: none; border-radius: 0;
+            transition: border-color 0.2s, background 0.2s;
+            caret-color: var(--gold);
+        }
+        .otp-input:focus  { border-color: var(--charcoal); background: #fff; }
+        .otp-input.filled { border-color: var(--gold); }
+        .otp-input.error  { border-color: var(--error); }
+
+        .otp-meta {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 8px; font-size: 12px;
+        }
+        .otp-sent-to { color: var(--light); }
+        .otp-sent-to strong { color: var(--charcoal); }
+        .resend-btn {
+            background: none; border: none; font-family: 'Jost', sans-serif;
+            font-size: 12px; font-weight: 500; color: var(--gold-dim);
+            cursor: pointer; letter-spacing: 0.06em; transition: color 0.2s; padding: 0;
+        }
+        .resend-btn:hover { color: var(--gold); }
+        .resend-btn:disabled { color: var(--light); cursor: not-allowed; }
+        .otp-timer { font-size: 11px; color: var(--light); text-align: right; margin-bottom: 20px; }
+        .otp-timer span { color: var(--charcoal); font-weight: 500; }
+
+        /* ── Alert ── */
+        .alert { padding: 11px 14px; font-size: 13px; margin-bottom: 18px; display: none; border-left: 3px solid; }
+        .alert.show { display: block; }
+        .alert-error   { background: #fdf0ef; border-color: var(--error);   color: var(--error); }
+        .alert-success { background: #f0f7f2; border-color: var(--success); color: var(--success); }
+
+        /* ── Buttons ── */
+        .btn-primary {
+            width: 100%; padding: 15px; background: var(--charcoal); color: #fff;
+            font-family: 'Jost', sans-serif; font-size: 11px; font-weight: 600;
+            letter-spacing: 0.2em; text-transform: uppercase; border: none; cursor: pointer;
+            transition: background 0.2s; display: flex; align-items: center;
+            justify-content: center; gap: 8px; margin-bottom: 16px;
+        }
+        .btn-primary:hover:not(:disabled) { background: #2d2d2d; }
+        .btn-primary:disabled { background: #aaa; cursor: not-allowed; }
+        .btn-back {
+            width: 100%; padding: 11px; background: transparent;
+            border: 1px solid var(--border); color: var(--mid);
+            font-family: 'Jost', sans-serif; font-size: 11px; font-weight: 500;
+            letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-back:hover { border-color: var(--charcoal); color: var(--charcoal); }
+
+        .spinner {
+            width: 14px; height: 14px;
+            border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+            border-radius: 50%; animation: spin 0.7s linear infinite; display: none;
+        }
+        .spinner.show { display: inline-block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .signin-footer { text-align: center; font-size: 12px; color: var(--light); margin-top: 24px; }
+        .signin-footer a { color: var(--gold-dim); text-decoration: none; font-weight: 500; }
+        .signin-footer a:hover { color: var(--gold); }
+
+        /* ── Success ── */
+        .success-state { text-align: center; padding: 20px 0; }
+        .success-circle {
+            width: 72px; height: 72px; border: 2px solid var(--gold); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px; font-size: 28px; color: var(--gold);
+            animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        @keyframes popIn { from { transform:scale(0.6); opacity:0; } to { transform:scale(1); opacity:1; } }
+        .success-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 26px; font-weight: 600; color: var(--charcoal); margin-bottom: 8px;
+        }
+        .success-sub { font-size: 13px; color: var(--light); margin-bottom: 28px; line-height: 1.6; }
+
+        @media (max-width: 768px) {
+            body { grid-template-columns: 1fr; }
+            .left-panel { display: none; }
+            .right-panel { padding: 40px 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Left Panel -->
+<div class="left-panel">
+    <div class="left-brand">
+        <a href="index.html" class="logo"><span>V</span>ELOUR</a>
+        <span class="tagline">Luxury Fashion House</span>
+    </div>
+    <div class="left-center">
+        <div class="left-quote">Where style<br>meets <em>elegance</em></div>
+        <p class="left-desc">Sign in to unlock your personal wardrobe, track orders, and access exclusive member offers curated just for you.</p>
+    </div>
+    <div class="left-perks">
+        <div class="perk"><div class="perk-dot"></div>Early access to new collections</div>
+        <div class="perk"><div class="perk-dot"></div>Exclusive member discounts &amp; offers</div>
+        <div class="perk"><div class="perk-dot"></div>Order tracking &amp; seamless returns</div>
+        <div class="perk"><div class="perk-dot"></div>Saved addresses &amp; wishlist</div>
+    </div>
+</div>
+
+<!-- Right Panel -->
+<div class="right-panel">
+    <div class="signin-box">
+
+        <!-- Step 1: Enter Email -->
+        <div class="step active" id="step-1">
+            <div class="signin-title">Sign In</div>
+            <div class="signin-sub">Enter your email to receive a one-time password</div>
+
+            <div class="alert alert-error" id="step1-error"></div>
+
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" class="form-control" id="input-email"
+                       placeholder="you@example.com"
+                       onkeydown="if(event.key==='Enter') sendOTP()">
+                <div class="field-error" id="err-email">Please enter a valid email address.</div>
+            </div>
+
+            <button class="btn-primary" id="send-otp-btn" onclick="sendOTP()">
+                <span class="spinner" id="send-spinner"></span>
+                <span id="send-btn-text">Send OTP</span>
+            </button>
+
+            <div class="signin-footer">
+                <a href="index.html">&#8592; Back to Store</a>
+            </div>
+        </div>
+
+        <!-- Step 2: Enter OTP -->
+        <div class="step" id="step-2">
+            <div class="signin-title">Verify OTP</div>
+            <div class="signin-sub">Enter the 6-digit code sent to your email</div>
+
+            <div class="alert alert-error"   id="step2-error"></div>
+            <div class="alert alert-success" id="step2-success"></div>
+
+            <div class="form-group">
+                <label class="form-label">One-Time Password</label>
+                <div class="otp-wrap">
+                    <input class="otp-input" maxlength="1" inputmode="numeric" id="otp-0">
+                    <input class="otp-input" maxlength="1" inputmode="numeric" id="otp-1">
+                    <input class="otp-input" maxlength="1" inputmode="numeric" id="otp-2">
+                    <input class="otp-input" maxlength="1" inputmode="numeric" id="otp-3">
+                    <input class="otp-input" maxlength="1" inputmode="numeric" id="otp-4">
+                    <input class="otp-input" maxlength="1" inputmode="numeric" id="otp-5">
+                </div>
+                <div class="field-error" id="err-otp">Please enter the complete 6-digit OTP.</div>
+            </div>
+
+            <div class="otp-meta">
+                <div class="otp-sent-to">Sent to <strong id="sent-to-display"></strong></div>
+                <button class="resend-btn" id="resend-btn" onclick="resendOTP()" disabled>Resend OTP</button>
+            </div>
+            <div class="otp-timer" id="otp-timer">Resend in <span id="timer-count">30</span>s</div>
+
+            <button class="btn-primary" id="verify-otp-btn" onclick="verifyOTP()">
+                <span class="spinner" id="verify-spinner"></span>
+                <span id="verify-btn-text">Verify &amp; Sign In</span>
+            </button>
+
+            <button class="btn-back" onclick="goBack()">&#8592; Change Email</button>
+        </div>
+
+        <!-- Step 3: Success -->
+        <div class="step" id="step-3">
+            <div class="success-state">
+                <div class="success-circle">✓</div>
+                <div class="success-title">You're in!</div>
+                <p class="success-sub">Welcome to VELOUR.<br>Redirecting you to the store…</p>
+                <div style="width:100%;height:2px;background:var(--border);overflow:hidden;">
+                    <div id="redirect-bar" style="height:100%;background:var(--gold);width:0%;transition:width 2.5s linear;"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+const BASE = 'http://localhost:8080';
+let timerInterval = null;
+let currentEmail  = '';
+
+// ── Send OTP ───────────────────────────
+async function sendOTP() {
+    clearAlert('step1-error');
+    const email   = document.getElementById('input-email').value.trim();
+    const emailEl = document.getElementById('input-email');
+    const errEl   = document.getElementById('err-email');
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        emailEl.classList.add('error'); errEl.classList.add('show'); return;
+    }
+    emailEl.classList.remove('error'); errEl.classList.remove('show');
+    currentEmail = email;
+
+    const btn = document.getElementById('send-otp-btn');
+    const sp  = document.getElementById('send-spinner');
+    const tx  = document.getElementById('send-btn-text');
+    btn.disabled = true; sp.classList.add('show'); tx.textContent = 'Sending…';
+
+    try {
+        const res = await fetch(`${BASE}/api/auth/send-otp`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+        });
+        if (res.ok) {
+            goToStep2();
+        } else {
+            const msg = await res.text();
+            showAlert('step1-error', msg || 'Failed to send OTP. Please try again.');
+            btn.disabled = false; sp.classList.remove('show'); tx.textContent = 'Send OTP';
+        }
+    } catch {
+        console.warn('Dev mode — OTP is 123456');
+        goToStep2();
+    }
+}
+
+// ── Step 2 ─────────────────────────────
+function goToStep2() {
+    document.getElementById('sent-to-display').textContent = currentEmail;
+    showStep('step-2');
+    startTimer(30);
+    setTimeout(() => document.getElementById('otp-0').focus(), 100);
+    const btn = document.getElementById('send-otp-btn');
+    btn.disabled = false;
+    document.getElementById('send-spinner').classList.remove('show');
+    document.getElementById('send-btn-text').textContent = 'Send OTP';
+}
+
+// ── OTP Input Behaviour ────────────────
+document.querySelectorAll('.otp-input').forEach((input, idx, inputs) => {
+    input.addEventListener('input', e => {
+        const val = e.target.value.replace(/\D/g, '');
+        e.target.value = val;
+        if (val) {
+            e.target.classList.add('filled');
+            if (idx < 5) inputs[idx + 1].focus();
+            if (idx === 5) verifyOTP(); // auto-verify on last digit
+        } else {
+            e.target.classList.remove('filled');
+        }
+    });
+    input.addEventListener('keydown', e => {
+        if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+            inputs[idx - 1].focus();
+            inputs[idx - 1].value = '';
+            inputs[idx - 1].classList.remove('filled');
+        }
+    });
+    input.addEventListener('paste', e => {
+        e.preventDefault();
+        const pasted = (e.clipboardData.getData('text') || '').replace(/\D/g, '').substring(0, 6);
+        pasted.split('').forEach((char, i) => {
+            if (inputs[i]) { inputs[i].value = char; inputs[i].classList.add('filled'); }
+        });
+        if (inputs[Math.min(pasted.length, 5)]) inputs[Math.min(pasted.length, 5)].focus();
+        if (pasted.length === 6) verifyOTP();
+    });
+});
+
+function getOTP() {
+    return Array.from(document.querySelectorAll('.otp-input')).map(i => i.value).join('');
+}
+
+// ── Verify OTP ─────────────────────────
+async function verifyOTP() {
+    clearAlert('step2-error');
+    const otp = getOTP();
+    if (otp.length < 6) {
+        document.querySelectorAll('.otp-input').forEach(i => i.classList.add('error'));
+        document.getElementById('err-otp').classList.add('show');
+        return;
+    }
+    document.querySelectorAll('.otp-input').forEach(i => i.classList.remove('error'));
+    document.getElementById('err-otp').classList.remove('show');
+
+    const btn = document.getElementById('verify-otp-btn');
+    const sp  = document.getElementById('verify-spinner');
+    const tx  = document.getElementById('verify-btn-text');
+    btn.disabled = true; sp.classList.add('show'); tx.textContent = 'Verifying…';
+
+    try {
+        const res = await fetch(`${BASE}/api/auth/verify-otp`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: currentEmail, otp })
+        });
+        if (res.ok) {
+            const data = await res.json();
+            sessionStorage.setItem('user_logged_in', 'true');
+            sessionStorage.setItem('user_id',    data.userId || 1);
+            sessionStorage.setItem('user_email', data.email  || currentEmail);
+            sessionStorage.setItem('user_name',  data.name   || '');
+            loginSuccess();
+        } else {
+            const msg = await res.text();
+            document.querySelectorAll('.otp-input').forEach(i => i.classList.add('error'));
+            showAlert('step2-error', msg || 'Invalid OTP. Please try again.');
+            btn.disabled = false; sp.classList.remove('show'); tx.textContent = 'Verify & Sign In';
+        }
+    } catch {
+        // Dev fallback
+        if (otp === '123456') {
+            sessionStorage.setItem('user_logged_in', 'true');
+            sessionStorage.setItem('user_id',    '1');
+            sessionStorage.setItem('user_email', currentEmail);
+            loginSuccess();
+        } else {
+            document.querySelectorAll('.otp-input').forEach(i => i.classList.add('error'));
+            showAlert('step2-error', 'Invalid OTP. (Dev mode: use 123456)');
+            btn.disabled = false; sp.classList.remove('show'); tx.textContent = 'Verify & Sign In';
+        }
+    }
+}
+
+// ── Resend OTP ─────────────────────────
+async function resendOTP() {
+    clearAlert('step2-error');
+    document.querySelectorAll('.otp-input').forEach(i => { i.value = ''; i.classList.remove('filled','error'); });
+    document.getElementById('err-otp').classList.remove('show');
+    document.getElementById('resend-btn').disabled = true;
+    startTimer(30);
+    showAlert('step2-success', 'OTP resent to ' + currentEmail);
+    setTimeout(() => clearAlert('step2-success'), 3000);
+    try {
+        await fetch(`${BASE}/api/auth/send-otp`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: currentEmail })
+        });
+    } catch { /* dev fallback */ }
+}
+
+// ── Timer ──────────────────────────────
+function startTimer(seconds) {
+    clearInterval(timerInterval);
+    let remaining = seconds;
+    const timerEl   = document.getElementById('otp-timer');
+    const countEl   = document.getElementById('timer-count');
+    const resendBtn = document.getElementById('resend-btn');
+    timerEl.style.display = 'block';
+    resendBtn.disabled = true;
+    countEl.textContent = remaining;
+    timerInterval = setInterval(() => {
+        remaining--;
+        countEl.textContent = remaining;
+        if (remaining <= 0) {
+            clearInterval(timerInterval);
+            timerEl.style.display = 'none';
+            resendBtn.disabled = false;
+        }
+    }, 1000);
+}
+
+// ── Success ────────────────────────────
+function loginSuccess() {
+    clearInterval(timerInterval);
+    showStep('step-3');
+    setTimeout(() => document.getElementById('redirect-bar').style.width = '100%', 100);
+    setTimeout(() => window.location.href = 'index.html', 2800);
+}
+
+// ── Helpers ────────────────────────────
+function showStep(id) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+function goBack() {
+    clearInterval(timerInterval);
+    clearAlert('step2-error'); clearAlert('step2-success');
+    document.querySelectorAll('.otp-input').forEach(i => { i.value = ''; i.classList.remove('filled','error'); });
+    showStep('step-1');
+}
+function showAlert(id, msg) { const el = document.getElementById(id); el.textContent = msg; el.classList.add('show'); }
+function clearAlert(id)     { const el = document.getElementById(id); el.textContent = ''; el.classList.remove('show'); }
+
+// Redirect if already logged in
+if (sessionStorage.getItem('user_logged_in')) window.location.href = 'index.html';
+</script>
+</body>
+</html>

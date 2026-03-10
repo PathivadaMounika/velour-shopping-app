@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>VELOUR Admin — Orders</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div id="toast-container"></div>
+
+<!-- Order Detail Modal -->
+<div class="modal-overlay" id="order-modal">
+    <div class="modal" style="max-width:580px;">
+        <div class="modal-header">
+            <div class="modal-title" id="order-modal-title">Order Details</div>
+            <button class="modal-close" onclick="closeModal('order-modal')">&#10005;</button>
+        </div>
+        <div class="modal-body" id="order-modal-body">
+            Loading…
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('order-modal')">Close</button>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <select class="form-control" id="status-select" style="width:160px;padding:8px 12px;">
+                    <option value="PENDING">Pending</option>
+                    <option value="PROCESSING">Processing</option>
+                    <option value="SHIPPED">Shipped</option>
+                    <option value="DELIVERED">Delivered</option>
+                    <option value="CANCELLED">Cancelled</option>
+                </select>
+                <button class="btn btn-primary" id="update-status-btn" onclick="updateOrderStatus()">
+                    <span class="spinner" id="status-spinner"></span>
+                    <span id="status-btn-text">Update Status</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="admin-main">
+        <div class="topbar">
+            <div>
+                <div class="topbar-title">Orders</div>
+                <div class="topbar-sub">Track and manage customer orders</div>
+            </div>
+            <div class="topbar-actions">
+                <div class="search-bar">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="search-input" placeholder="Search by order ID or user…" oninput="filterOrders()">
+                </div>
+                <select class="form-control" id="status-filter" style="width:150px;padding:8px 12px;" onchange="filterOrders()">
+                    <option value="">All Statuses</option>
+                    <option>PENDING</option>
+                    <option>PROCESSING</option>
+                    <option>SHIPPED</option>
+                    <option>DELIVERED</option>
+                    <option>CANCELLED</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="page-body">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">All Orders <span id="order-count" style="font-size:13px;font-weight:400;color:var(--text-dim);margin-left:8px;"></span></div>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Items</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th style="text-align:right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-tbody">
+                            <tr><td colspan="7" style="text-align:center;color:var(--text-dim);padding:40px;">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/admin.js"></script>
+<script>
+authGuard();
+document.getElementById('sidebar').innerHTML = renderSidebar('orders');
+
+const BASE = 'http://localhost:8080';
+let allOrders = [];
+let currentOrderId = null;
+
+// ── Load Orders ────────────────────────
+async function loadOrders() {
+    try {
+        const res = await fetch(`${BASE}/api/orders`);
+        allOrders = res.ok ? await res.json() : [];
+        allOrders.reverse(); // newest first
+        renderOrders(allOrders);
+    } catch {
+        document.getElementById('orders-tbody').innerHTML =
+            `<tr><td colspan="7" style="text-align:center;color:var(--error);padding:40px;">Could not load orders.</td></tr>`;
+    }
+}
+
+function renderOrders(orders) {
+    document.getElementById('order-count').textContent = `(${orders.length})`;
+    const tbody = document.getElementById('orders-tbody');
+    if (orders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-dim);padding:40px;">No orders found.</td></tr>`;
+        return;
+    }
+    tbody.innerHTML = orders.map(o => `
+        <tr>
+            <td style="font-weight:600;color:var(--gold);">#${o.id}</td>
+            <td>${o.user?.name || ('User #' + (o.userId || o.user?.id || '—'))}</td>
+            <td style="color:var(--text-mid);">${(o.orderItems || o.items || []).length} item(s)</td>
+            <td style="font-weight:500;">₹${(o.totalAmount || 0).toLocaleString('en-IN')}</td>
+            <td>${statusBadge(o.status)}</td>
+            <td style="color:var(--text-dim);font-size:12px;">${formatDate(o.createdAt)}</td>
+            <td style="text-align:right;">
+                <button class="btn btn-outline btn-sm" onclick="openOrderModal(${o.id})">View</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function filterOrders() {
+    const q      = document.getElementById('search-input').value.toLowerCase();
+    const status = document.getElementById('status-filter').value;
+    renderOrders(allOrders.filter(o => {
+        const matchQ = String(o.id).includes(q) ||
+                       (o.user?.name || '').toLowerCase().includes(q);
+        const matchS = !status || (o.status || '').toUpperCase() === status;
+        return matchQ && matchS;
+    }));
+}
+
+// ── Order Detail Modal ─────────────────
+async function openOrderModal(id) {
+    currentOrderId = id;
+    document.getElementById('order-modal-title').textContent = `Order #${id}`;
+    document.getElementById('order-modal-body').innerHTML = '<div style="text-align:center;color:var(--text-dim);padding:24px;">Loading…</div>';
+    openModal('order-modal');
+
+    try {
+        const res   = await fetch(`${BASE}/api/orders/${id}`);
+        const order = await res.json();
+
+        // pre-select current status
+        document.getElementById('status-select').value = order.status || 'PENDING';
+
+        const items = order.orderItems || order.items || [];
+        document.getElementById('order-modal-body').innerHTML = `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--border);">
+                <div>
+                    <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px;">Customer</div>
+                    <div style="font-size:13px;font-weight:500;">${order.user?.name || 'User #' + (order.userId || '—')}</div>
+                </div>
+                <div>
+                    <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px;">Date</div>
+                    <div style="font-size:13px;">${formatDate(order.createdAt)}</div>
+                </div>
+                <div>
+                    <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px;">Status</div>
+                    <div>${statusBadge(order.status)}</div>
+                </div>
+                <div>
+                    <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px;">Total Amount</div>
+                    <div style="font-size:15px;font-weight:600;color:var(--gold);">₹${(order.totalAmount||0).toLocaleString('en-IN')}</div>
+                </div>
+            </div>
+            <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:12px;">Order Items</div>
+            ${items.length === 0
+                ? `<div style="color:var(--text-dim);font-size:13px;">No items found.</div>`
+                : items.map(item => `
+                    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+                        <img src="${BASE}/uploads/${item.product?.imageUrl || ''}" alt=""
+                             style="width:40px;height:50px;object-fit:cover;background:var(--surface3);">
+                        <div style="flex:1;">
+                            <div style="font-size:13px;font-weight:500;">${item.product?.name || 'Product'}</div>
+                            <div style="font-size:11px;color:var(--text-dim);">Qty: ${item.quantity}</div>
+                        </div>
+                        <div style="font-weight:500;color:var(--gold);">
+                            ₹${((item.product?.price || 0) * item.quantity).toLocaleString('en-IN')}
+                        </div>
+                    </div>
+                `).join('')
+            }
+        `;
+    } catch {
+        document.getElementById('order-modal-body').innerHTML =
+            `<div style="color:var(--error);font-size:13px;">Could not load order details.</div>`;
+    }
+}
+
+// ── Update Status ──────────────────────
+async function updateOrderStatus() {
+    if (!currentOrderId) return;
+    const status = document.getElementById('status-select').value;
+    const btn = document.getElementById('update-status-btn');
+    const sp  = document.getElementById('status-spinner');
+    const tx  = document.getElementById('status-btn-text');
+    btn.disabled = true; sp.classList.add('show'); tx.textContent = 'Updating…';
+
+    try {
+        const res = await fetch(`${BASE}/api/orders/${currentOrderId}/status?status=${status}`, { method: 'PUT' });
+        if (res.ok) {
+            showToast('Order status updated!', 'success');
+            closeModal('order-modal');
+            loadOrders();
+        } else {
+            showToast('Failed to update status', 'error');
+        }
+    } catch {
+        showToast('Network error', 'error');
+    } finally {
+        btn.disabled = false; sp.classList.remove('show'); tx.textContent = 'Update Status';
+    }
+}
+
+// ── Helpers ────────────────────────────
+function statusBadge(status) {
+    const map = { 'DELIVERED':'success','PLACED':'info','PENDING':'warning','CANCELLED':'error','SHIPPED':'info','PROCESSING':'warning' };
+    const cls = map[(status||'').toUpperCase()] || 'default';
+    return `<span class="badge badge-${cls}">${status || 'Unknown'}</span>`;
+}
+function formatDate(d) {
+    if (!d) return '—';
+    return new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+function openModal(id)  { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+loadOrders();
+</script>
+</body>
+</html>

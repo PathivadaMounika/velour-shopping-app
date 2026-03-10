@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>VELOUR — Your Bag</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="css/cart.css" rel="stylesheet">
+   
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- Announcement Bar -->
+<div class="announcement-bar">
+    <span>&#128666; Complimentary shipping on orders above &#8377;1499</span>
+    <span class="sep">&#9670;</span>
+    <span>&#10024; Spring Luxe Collection &#8212; Now Live</span>
+    <span class="sep">&#9670;</span>
+    <span>Code <strong>VELOUR10</strong> &#8212; 10% off your first order</span>
+</div>
+
+<!-- Navbar -->
+<nav class="site-navbar">
+    <div class="container d-flex align-items-center justify-content-between gap-3">
+        <a class="navbar-brand" href="index.html"><span class="brand-v">V</span>ELOUR</a>
+        <div class="d-flex align-items-center gap-2">
+            <a href="orders.html" class="btn-nav">&#128230; My Orders</a>
+            <a href="index.html" class="btn-nav">&#127968; Continue Shopping</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar">
+    <div class="container">
+        <div class="bc">
+            <a href="index.html">Home</a>
+            <span class="sep">&#9670;</span>
+            <span class="current">Shopping Bag</span>
+        </div>
+    </div>
+</div>
+
+<main>
+    <div class="container">
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-title">Your Bag</div>
+            <div class="page-subtitle" id="item-count-label">Loading&#8230;</div>
+        </div>
+
+        <!-- Empty Cart State -->
+        <div class="empty-cart" id="empty-cart">
+            <div class="empty-icon">&#128717;</div>
+            <h3>Your bag is empty</h3>
+            <p>Discover our curated collection and find something you love.</p>
+            <a href="index.html" class="btn-shop"><span>Explore Collection</span></a>
+        </div>
+
+        <!-- Cart Content -->
+        <div class="row g-5" id="cart-content" style="display:none!important;">
+
+            <!-- Left: Items -->
+            <div class="col-lg-8">
+                <div class="cart-table-wrap">
+                    <table class="cart-table">
+                        <thead>
+                            <tr>
+                                <th style="width:45%">Product</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="cart-items">
+                            <!-- skeleton -->
+                            <tr class="skeleton-row">
+                                <td><span class="shimmer" style="height:14px;width:80%;"></span></td>
+                                <td><span class="shimmer" style="height:14px;width:60px;"></span></td>
+                                <td><span class="shimmer" style="height:36px;width:120px;"></span></td>
+                                <td><span class="shimmer" style="height:14px;width:60px;"></span></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Right: Summary -->
+            <div class="col-lg-4">
+                <div class="summary-panel">
+                    <div class="summary-title">Order Summary</div>
+
+                    <div class="summary-row">
+                        <span class="label">Subtotal</span>
+                        <span class="val" id="subtotal-val">&#8377;0</span>
+                    </div>
+                    <div class="summary-row free">
+                        <span class="label">Shipping</span>
+                        <span class="val" id="shipping-val">Calculating&#8230;</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="label">Tax (GST 5%)</span>
+                        <span class="val" id="tax-val">&#8377;0</span>
+                    </div>
+
+                    <div class="summary-divider"></div>
+
+                    <div class="grand-total-row">
+                        <span class="label">Grand Total</span>
+                        <span class="amount" id="grand-total">&#8377;0</span>
+                    </div>
+
+					<a href="checkout.html" class="btn-checkout" id="checkout-btn">
+					    Proceed to Checkout
+					</a>
+                    <a href="index.html" class="btn-continue">&#8592; Continue Shopping</a>
+
+                    <div class="secure-note">&#128274; 256-bit SSL Secure Checkout</div>
+
+                    <!-- Promo -->
+                    <div class="promo-wrap">
+                        <div class="promo-label">Promo / Gift Code</div>
+                        <div class="promo-row">
+                            <input type="text" class="promo-input" placeholder="Enter code (e.g. VELOUR10)">
+                            <button class="promo-btn">Apply</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</main>
+
+<!-- Trust Bar -->
+<div class="footer-trust">
+    <div class="container">
+        <div class="trust-row">
+            <div class="trust-item">
+                <span class="ti">&#128666;</span>
+                <span>Complimentary Shipping<small>On orders &#8377;1499+</small></span>
+            </div>
+            <div class="trust-item">
+                <span class="ti">&#128260;</span>
+                <span>Easy Returns<small>30-day hassle-free policy</small></span>
+            </div>
+            <div class="trust-item">
+                <span class="ti">&#128274;</span>
+                <span>Secure Checkout<small>256-bit SSL encryption</small></span>
+            </div>
+            <div class="trust-item">
+                <span class="ti">&#127873;</span>
+                <span>Luxury Packaging<small>Complimentary gift wrap</small></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="footer-bottom-bar">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>&#169; 2025 VELOUR Fashion Pvt. Ltd. All rights reserved.</span>
+        <div class="footer-legal">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Use</a>
+            <a href="#">Cookie Preferences</a>
+        </div>
+    </div>
+</div>
+
+<script src="js/cart.js"></script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>VELOUR Admin — Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div id="toast-container"></div>
+
+<div class="admin-layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="admin-main">
+        <!-- Topbar -->
+        <div class="topbar">
+            <div>
+                <div class="topbar-title">Dashboard</div>
+                <div class="topbar-sub">Welcome back, Administrator</div>
+            </div>
+            <div class="topbar-actions">
+                <a href="index.html" class="btn btn-outline btn-sm">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    View Store
+                </a>
+            </div>
+        </div>
+
+        <div class="page-body">
+
+            <!-- Stat Cards -->
+            <div class="stat-grid" id="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Revenue</div>
+                    <div class="stat-value" id="stat-revenue">—</div>
+                    <div class="stat-change up">&#8593; Loading…</div>
+                    <div class="stat-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Orders</div>
+                    <div class="stat-value" id="stat-orders">—</div>
+                    <div class="stat-change up">&#8593; Loading…</div>
+                    <div class="stat-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Products</div>
+                    <div class="stat-value" id="stat-products">—</div>
+                    <div class="stat-change up">&#8593; Loading…</div>
+                    <div class="stat-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-value" id="stat-users">—</div>
+                    <div class="stat-change up">&#8593; Loading…</div>
+                    <div class="stat-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+                </div>
+            </div>
+
+            <div class="row-panels" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+
+                <!-- Recent Orders -->
+                <div class="panel" style="grid-column: 1 / -1;">
+                    <div class="panel-header">
+                        <div class="panel-title">Recent Orders</div>
+                        <a href="admin-orders.html" class="btn btn-outline btn-sm">View All</a>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>User</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-orders-body">
+                                <tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:32px;">Loading…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Top Products -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">Products Overview</div>
+                        <a href="admin-products.html" class="btn btn-outline btn-sm">Manage</a>
+                    </div>
+                    <div id="products-overview" style="padding:24px;">
+                        <div style="text-align:center;color:var(--text-dim);padding:20px;">Loading…</div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">Order Status Breakdown</div>
+                    </div>
+                    <div id="order-breakdown" style="padding:24px;">
+                        <div style="text-align:center;color:var(--text-dim);padding:20px;">Loading…</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/admin.js"></script>
+<script>
+authGuard();
+document.getElementById('sidebar').innerHTML = renderSidebar('dashboard');
+
+const BASE = 'http://localhost:8080';
+
+async function loadDashboard() {
+    try {
+        // Fetch orders and products in parallel
+        const [ordersRes, productsRes, usersRes] = await Promise.all([
+            fetch(`${BASE}/api/orders`),
+            fetch(`${BASE}/api/products`),
+            fetch(`${BASE}/api/users`)
+        ]);
+
+        const orders   = ordersRes.ok   ? await ordersRes.json()   : [];
+        const products = productsRes.ok ? await productsRes.json() : [];
+        const users    = usersRes.ok    ? await usersRes.json()    : [];
+
+        // Stats
+        const revenue = orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+        document.getElementById('stat-revenue').textContent  = '₹' + revenue.toLocaleString('en-IN');
+        document.getElementById('stat-orders').textContent   = orders.length;
+        document.getElementById('stat-products').textContent = products.length;
+        document.getElementById('stat-users').textContent    = users.length;
+
+        // Recent Orders (last 5)
+        const recent = [...orders].reverse().slice(0, 6);
+        const tbody  = document.getElementById('recent-orders-body');
+        if (recent.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:32px;">No orders yet.</td></tr>`;
+        } else {
+            tbody.innerHTML = recent.map(o => `
+                <tr>
+                    <td style="font-weight:500;color:var(--gold)">#${o.id}</td>
+                    <td>${o.user?.name || o.userId || '—'}</td>
+                    <td>₹${(o.totalAmount || 0).toLocaleString('en-IN')}</td>
+                    <td>${statusBadge(o.status)}</td>
+                    <td style="color:var(--text-dim)">${formatDate(o.createdAt)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Products overview
+        const prodEl = document.getElementById('products-overview');
+        if (products.length === 0) {
+            prodEl.innerHTML = `<div style="text-align:center;color:var(--text-dim);">No products found.</div>`;
+        } else {
+            prodEl.innerHTML = products.slice(0, 5).map(p => `
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+                    <img src="${BASE}/uploads/${p.imageUrl}" alt="${p.name}"
+                         style="width:38px;height:46px;object-fit:cover;background:var(--surface3);">
+                    <div style="flex:1;">
+                        <div style="font-size:13px;font-weight:500;">${p.name}</div>
+                        <div style="font-size:11px;color:var(--text-dim);">Stock: ${p.quantity}</div>
+                    </div>
+                    <div style="font-weight:500;color:var(--gold);">₹${(p.price||0).toLocaleString('en-IN')}</div>
+                </div>
+            `).join('') + (products.length > 5 ? `<div style="text-align:center;padding-top:14px;font-size:12px;color:var(--text-dim);">+${products.length - 5} more products</div>` : '');
+        }
+
+        // Order breakdown
+        const statusCounts = {};
+        orders.forEach(o => { statusCounts[o.status || 'UNKNOWN'] = (statusCounts[o.status || 'UNKNOWN'] || 0) + 1; });
+        const breakdownEl = document.getElementById('order-breakdown');
+        if (Object.keys(statusCounts).length === 0) {
+            breakdownEl.innerHTML = `<div style="text-align:center;color:var(--text-dim);">No data.</div>`;
+        } else {
+            breakdownEl.innerHTML = Object.entries(statusCounts).map(([status, count]) => `
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        ${statusBadge(status)}
+                    </div>
+                    <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;">${count}</div>
+                </div>
+            `).join('');
+        }
+
+    } catch (err) {
+        showToast('Could not load dashboard data', 'error');
+    }
+}
+
+function statusBadge(status) {
+    const map = {
+        'DELIVERED': 'success', 'PLACED': 'info', 'PENDING': 'warning',
+        'CANCELLED': 'error', 'SHIPPED': 'info', 'PROCESSING': 'warning'
+    };
+    const cls = map[(status||'').toUpperCase()] || 'default';
+    return `<span class="badge badge-${cls}">${status || 'Unknown'}</span>`;
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return '—';
+    return new Date(dateStr).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+loadDashboard();
+</script>
+</body>
+</html>

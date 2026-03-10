@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>VELOUR Admin — Users</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div id="toast-container"></div>
+
+<!-- User Detail Modal -->
+<div class="modal-overlay" id="user-modal">
+    <div class="modal" style="max-width:500px;">
+        <div class="modal-header">
+            <div class="modal-title" id="user-modal-title">User Details</div>
+            <button class="modal-close" onclick="closeModal('user-modal')">&#10005;</button>
+        </div>
+        <div class="modal-body" id="user-modal-body">Loading…</div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('user-modal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<div class="admin-layout">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="admin-main">
+        <div class="topbar">
+            <div>
+                <div class="topbar-title">Users</div>
+                <div class="topbar-sub">View and manage customer accounts</div>
+            </div>
+            <div class="topbar-actions">
+                <div class="search-bar">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="search-input" placeholder="Search by name or email…" oninput="filterUsers()">
+                </div>
+            </div>
+        </div>
+
+        <div class="page-body">
+
+            <!-- Summary Cards -->
+            <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px;">
+                <div class="stat-card">
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-value" id="total-users">—</div>
+                    <div class="stat-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">With Orders</div>
+                    <div class="stat-value" id="users-with-orders">—</div>
+                    <div class="stat-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">New This Month</div>
+                    <div class="stat-value" id="new-users">—</div>
+                    <div class="stat-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">All Customers <span id="user-count" style="font-size:13px;font-weight:400;color:var(--text-dim);margin-left:8px;"></span></div>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Joined</th>
+                                <th style="text-align:right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody">
+                            <tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:40px;">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/admin.js"></script>
+<script>
+authGuard();
+document.getElementById('sidebar').innerHTML = renderSidebar('users');
+
+const BASE = 'http://localhost:8080';
+let allUsers   = [];
+let allOrders  = [];
+
+async function loadUsers() {
+    try {
+        const [usersRes, ordersRes] = await Promise.all([
+            fetch(`${BASE}/api/users`),
+            fetch(`${BASE}/api/orders`)
+        ]);
+        allUsers  = usersRes.ok  ? await usersRes.json()  : [];
+        allOrders = ordersRes.ok ? await ordersRes.json() : [];
+
+        // Stats
+        document.getElementById('total-users').textContent = allUsers.length;
+
+        const usersWithOrders = new Set(allOrders.map(o => o.userId || o.user?.id)).size;
+        document.getElementById('users-with-orders').textContent = usersWithOrders;
+
+        const thisMonth = new Date();
+        const newUsers = allUsers.filter(u => {
+            if (!u.createdAt) return false;
+            const d = new Date(u.createdAt);
+            return d.getMonth() === thisMonth.getMonth() && d.getFullYear() === thisMonth.getFullYear();
+        }).length;
+        document.getElementById('new-users').textContent = newUsers || '—';
+
+        renderUsers(allUsers);
+    } catch {
+        document.getElementById('users-tbody').innerHTML =
+            `<tr><td colspan="5" style="text-align:center;color:var(--error);padding:40px;">Could not load users.</td></tr>`;
+    }
+}
+
+function renderUsers(users) {
+    document.getElementById('user-count').textContent = `(${users.length})`;
+    const tbody = document.getElementById('users-tbody');
+    if (users.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:40px;">No users found.</td></tr>`;
+        return;
+    }
+    tbody.innerHTML = users.map(u => {
+        const initials = (u.name || u.email || 'U').charAt(0).toUpperCase();
+        const orderCount = allOrders.filter(o => (o.userId || o.user?.id) === u.id).length;
+        return `
+        <tr>
+            <td>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:34px;height:34px;border-radius:50%;background:var(--gold-glow);border:1px solid var(--gold-dim);
+                                display:flex;align-items:center;justify-content:center;
+                                font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;color:var(--gold);flex-shrink:0;">
+                        ${initials}
+                    </div>
+                    <div>
+                        <div style="font-weight:500;">${u.name || 'N/A'}</div>
+                        <div style="font-size:11px;color:var(--text-dim);">#${u.id} &middot; ${orderCount} order${orderCount !== 1 ? 's' : ''}</div>
+                    </div>
+                </div>
+            </td>
+            <td style="color:var(--text-mid);">${u.email || '—'}</td>
+            <td style="color:var(--text-mid);">${u.phone || u.mobile || '—'}</td>
+            <td style="color:var(--text-dim);font-size:12px;">${formatDate(u.createdAt)}</td>
+            <td style="text-align:right;">
+                <button class="btn btn-outline btn-sm" onclick="openUserModal(${u.id})">View</button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+function filterUsers() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    renderUsers(allUsers.filter(u =>
+        (u.name || '').toLowerCase().includes(q) ||
+        (u.email || '').toLowerCase().includes(q)
+    ));
+}
+
+async function openUserModal(id) {
+    document.getElementById('user-modal-title').textContent = `User #${id}`;
+    document.getElementById('user-modal-body').innerHTML = '<div style="text-align:center;color:var(--text-dim);padding:24px;">Loading…</div>';
+    openModal('user-modal');
+
+    try {
+        const res  = await fetch(`${BASE}/api/users/${id}`);
+        const user = await res.json();
+        const userOrders = allOrders.filter(o => (o.userId || o.user?.id) === id);
+        const initials   = (user.name || user.email || 'U').charAt(0).toUpperCase();
+        const totalSpent = userOrders.reduce((s, o) => s + (o.totalAmount || 0), 0);
+
+        document.getElementById('user-modal-body').innerHTML = `
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border);">
+                <div style="width:52px;height:52px;border-radius:50%;background:var(--gold-glow);border:1px solid var(--gold-dim);
+                            display:flex;align-items:center;justify-content:center;
+                            font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--gold);flex-shrink:0;">
+                    ${initials}
+                </div>
+                <div>
+                    <div style="font-size:16px;font-weight:500;">${user.name || 'N/A'}</div>
+                    <div style="font-size:12px;color:var(--text-dim);">${user.email || '—'}</div>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+                <div style="background:var(--surface2);padding:14px;">
+                    <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;">Total Orders</div>
+                    <div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;">${userOrders.length}</div>
+                </div>
+                <div style="background:var(--surface2);padding:14px;">
+                    <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;">Total Spent</div>
+                    <div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:var(--gold);">₹${totalSpent.toLocaleString('en-IN')}</div>
+                </div>
+            </div>
+
+            <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:12px;">Recent Orders</div>
+            ${userOrders.length === 0
+                ? `<div style="color:var(--text-dim);font-size:13px;">No orders placed yet.</div>`
+                : userOrders.slice(0,5).map(o => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+                        <div>
+                            <div style="font-size:13px;font-weight:500;color:var(--gold);">#${o.id}</div>
+                            <div style="font-size:11px;color:var(--text-dim);">${formatDate(o.createdAt)}</div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            ${statusBadge(o.status)}
+                            <div style="font-weight:500;">₹${(o.totalAmount||0).toLocaleString('en-IN')}</div>
+                        </div>
+                    </div>
+                `).join('')
+            }
+        `;
+    } catch {
+        document.getElementById('user-modal-body').innerHTML =
+            `<div style="color:var(--error);font-size:13px;">Could not load user details.</div>`;
+    }
+}
+
+function statusBadge(status) {
+    const map = { 'DELIVERED':'success','PLACED':'info','PENDING':'warning','CANCELLED':'error','SHIPPED':'info','PROCESSING':'warning' };
+    const cls = map[(status||'').toUpperCase()] || 'default';
+    return `<span class="badge badge-${cls}">${status || 'Unknown'}</span>`;
+}
+function formatDate(d) {
+    if (!d) return '—';
+    return new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+function openModal(id)  { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+loadUsers();
+</script>
+</body>
+</html>

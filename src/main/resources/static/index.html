@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+    <title>VELOUR — Luxury Fashion</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<div id="toast-container"></div>
+<button id="scroll-top" title="Back to top">&#8593;</button>
+
+<!-- Announcement Bar -->
+<div class="announcement-bar">
+    <span>&#128666; Complimentary shipping on orders above &#8377;1499</span>
+    <span class="sep">&#9670;</span>
+    <span>&#10024; Spring Luxe Collection — Now Live</span>
+    <span class="sep">&#9670;</span>
+    <span>Code <strong>VELOUR10</strong> — 10% off your first order</span>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="container d-flex align-items-center gap-3 flex-wrap">
+        <a class="navbar-brand" href="index.html"><span class="brand-v">V</span>ELOUR</a>
+
+        <form class="search-wrapper" onsubmit="searchProducts(event)">
+            <input id="search-input" type="search" placeholder="Search the collection&#8230;">
+            <button type="submit">&#128269;</button>
+        </form>
+
+		<div class="ms-auto d-flex align-items-center gap-2">
+			<div id="auth-section">
+				<a href="signin.html" class="btn-signin" id="signin-btn" style="text-decoration:none;">
+				    &#128100; Sign In
+				</a>
+			    <span class="btn-signin" id="signout-btn" style="display:none;cursor:pointer;" onclick="signOut()">
+			        &#128100; <span id="user-label"></span> &nbsp;|&nbsp; 
+			        <span style="color:var(--gold);font-size:11px;">Sign Out</span>
+			    </span>
+			</div>
+		    <a href="orders.html" class="btn-orders">&#128230; Orders</a>
+		    <a href="admin-login.html" class="btn-orders">&#9881; Admin</a>
+			<a href="cart.html" class="btn-cart">
+			    &#128717; Bag <span id="cart-count">0</span>
+			</a>
+		</div>
+    </div>
+</nav>
+
+<!-- Banner Carousel -->
+<div class="banner-carousel-wrap">
+    <div class="banner-track" id="bannerTrack">
+
+        <div class="banner-slide active">
+            <img src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=1600&q=85" alt="Urban Edge">
+            <div class="banner-caption">
+                <div class="banner-tag">New Collection</div>
+                <h2>Urban Edge<br><span>Summer 2025</span></h2>
+                <p>Street-ready styles for the bold &amp; fearless</p>
+                <button class="banner-cta">Explore Collection</button>
+            </div>
+        </div>
+
+        <div class="banner-slide">
+            <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?w=1600&q=85" alt="Effortless Chic">
+            <div class="banner-caption">
+                <div class="banner-tag">Trending Now</div>
+                <h2>Effortless<br><span>Chic</span></h2>
+                <p>Curated looks that turn heads everywhere</p>
+                <button class="banner-cta">Shop the Look</button>
+            </div>
+        </div>
+
+        <div class="banner-slide">
+            <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&q=85" alt="Luxe Essentials">
+            <div class="banner-caption">
+                <div class="banner-tag">Exclusive</div>
+                <h2>Luxe<br><span>Essentials</span></h2>
+                <p>Premium fabrics, timeless silhouettes</p>
+                <button class="banner-cta">Discover More</button>
+            </div>
+        </div>
+
+        <div class="banner-slide">
+            <img src="https://images.unsplash.com/photo-1467043198406-dc953a3defa0?w=1600&q=85" alt="Season Sale">
+            <div class="banner-caption">
+                <div class="banner-tag">Up to 50% Off</div>
+                <h2>End of<br><span>Season Sale</span></h2>
+                <p>Grab your favourites before they&#8217;re gone</p>
+                <button class="banner-cta">Grab Deals</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Custom Scrollbar -->
+    <div class="banner-scrollbar-wrap">
+        <span class="slide-counter" id="slideCounter">01 / 04</span>
+        <div class="banner-scrollbar-track" id="bannerScrollTrack">
+            <div class="banner-scrollbar-thumb" id="bannerThumb"></div>
+        </div>
+    </div>
+
+    <!-- Dots -->
+    <div class="banner-dots" id="bannerDots">
+        <span class="dot active" onclick="goToSlide(0)"></span>
+        <span class="dot" onclick="goToSlide(1)"></span>
+        <span class="dot" onclick="goToSlide(2)"></span>
+        <span class="dot" onclick="goToSlide(3)"></span>
+    </div>
+
+    <!-- Arrows -->
+    <button class="banner-arrow left" onclick="shiftSlide(-1)">&#8592;</button>
+    <button class="banner-arrow right" onclick="shiftSlide(1)">&#8594;</button>
+</div>
+
+<!-- Category Bar -->
+<div class="category-bar">
+    <div class="container">
+        <div class="inner" id="category-list">
+            <button class="cat-btn active" onclick="filterCategory('All')">All</button>
+        </div>
+    </div>
+</div>
+
+<!-- Products Section -->
+<div class="products-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Featured Collection</h2>
+            <span class="count" id="product-count"></span>
+        </div>
+        <div class="row g-4" id="product-list">
+            <div class="col-md-4 col-sm-6"><div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line"></div><div class="skeleton-line short"></div><div class="skeleton-line price-line"></div></div></div></div>
+            <div class="col-md-4 col-sm-6"><div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line"></div><div class="skeleton-line short"></div><div class="skeleton-line price-line"></div></div></div></div>
+            <div class="col-md-4 col-sm-6"><div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line"></div><div class="skeleton-line short"></div><div class="skeleton-line price-line"></div></div></div></div>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+
+    <!-- Trust Bar -->
+    <div class="footer-trust">
+        <div class="container">
+            <div class="trust-row">
+                <div class="trust-item">
+                    <span class="trust-icon">&#128666;</span>
+                    <span>Complimentary Shipping<small>On all orders above &#8377;1499</small></span>
+                </div>
+                <div class="trust-item">
+                    <span class="trust-icon">&#128260;</span>
+                    <span>Easy Returns<small>30-day hassle-free policy</small></span>
+                </div>
+                <div class="trust-item">
+                    <span class="trust-icon">&#128274;</span>
+                    <span>Secure Checkout<small>256-bit SSL encryption</small></span>
+                </div>
+                <div class="trust-item">
+                    <span class="trust-icon">&#127873;</span>
+                    <span>Luxury Packaging<small>Complimentary gift wrap</small></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-top">
+        <div class="container">
+            <div class="row g-5">
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="footer-brand"><span class="brand-v">V</span>ELOUR</div>
+                    <p class="footer-tagline">A house of refined fashion. Where timeless elegance meets contemporary design, curated for those who appreciate the exceptional.</p>
+                    <div class="social-row">
+                        <a href="#" class="social-icon">&#128248;</a>
+                        <a href="#" class="social-icon">&#120143;</a>
+                        <a href="#" class="social-icon">&#9654;</a>
+                        <a href="#" class="social-icon">&#128204;</a>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="footer-heading">Collections</h5>
+                    <ul class="footer-links">
+                        <li><a href="#">New Arrivals</a></li>
+                        <li><a href="#">Women</a></li>
+                        <li><a href="#">Men</a></li>
+                        <li><a href="#">Accessories</a></li>
+                        <li><a href="#">The Edit</a></li>
+                        <li><a href="#">Sale</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="footer-heading">Client Services</h5>
+                    <ul class="footer-links">
+                        <li><a href="#">Track Your Order</a></li>
+                        <li><a href="#">Returns &amp; Exchanges</a></li>
+                        <li><a href="#">Size Guide</a></li>
+                        <li><a href="#">Care Instructions</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="footer-heading">The House</h5>
+                    <ul class="footer-links">
+                        <li><a href="#">Our Story</a></li>
+                        <li><a href="#">Craftsmanship</a></li>
+                        <li><a href="#">Sustainability</a></li>
+                        <li><a href="#">Press</a></li>
+                        <li><a href="#">Careers</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="footer-heading">The Inner Circle</h5>
+                    <p class="footer-sub">Be the first to know about new arrivals, exclusive events, and private sales.</p>
+                    <div class="newsletter-row">
+                        <input type="email" placeholder="Your email address" class="newsletter-input">
+                        <button class="newsletter-btn">Join</button>
+                    </div>
+                    <div class="payment-icons">
+                        <span class="pay-badge">VISA</span>
+                        <span class="pay-badge">MASTERCARD</span>
+                        <span class="pay-badge">UPI</span>
+                        <span class="pay-badge">PAYTM</span>
+                        <span class="pay-badge">COD</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-divider"></div>
+
+    <div class="footer-bottom">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>&#169; 2025 VELOUR Fashion Pvt. Ltd. All rights reserved.</span>
+            <div class="footer-legal">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Use</a>
+                <a href="#">Cookie Preferences</a>
+            </div>
+        </div>
+    </div>
+
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+    // Show correct button based on login state
+    const loggedIn = sessionStorage.getItem('user_logged_in');
+    const email    = sessionStorage.getItem('user_email') || '';
+
+    if (loggedIn) {
+        document.getElementById('signin-btn').style.display  = 'none';
+        document.getElementById('signout-btn').style.display = 'inline-flex';
+        document.getElementById('user-label').textContent    = email.split('@')[0]; // show name before @
+    }
+
+    function signOut() {
+        sessionStorage.removeItem('user_logged_in');
+        sessionStorage.removeItem('user_id');
+        sessionStorage.removeItem('user_email');
+        sessionStorage.removeItem('user_name');
+        window.location.reload();
+    }
+</script>
+</body>
+</html>
