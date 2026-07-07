@@ -153,6 +153,6 @@ Product Detail
 <img width="1352" height="690" alt="image" src="https://github.com/user-attachments/assets/383522b7-7018-461d-9a95-ac2e06b656ec" />
 ------------------------------------------------------------------------------------------------------------------------------
 Developer
-Mounika Pathivada
+Mounika 
 Full Stack Developer
 GitHub: @PathivadaMounika
